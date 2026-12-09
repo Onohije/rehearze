@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+dist/
+.next/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Terraform state and variable files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Editor and OS files
+.DS_Store
+.vscode/
