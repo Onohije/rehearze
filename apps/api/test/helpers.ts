@@ -8,6 +8,7 @@ import { createDb, type Db } from '../src/db.js';
 import { migrate } from '../src/migrate.js';
 import { createMetrics } from '../src/metrics.js';
 import { FakeProvider } from '../src/ai/fake.js';
+import type { Mail } from '../src/services/mail.js';
 import { FsStorage } from '../src/services/storage.js';
 import { claimJob, completeJob, failJob } from '../src/services/queue.js';
 import { NonRetryable } from '../src/errors.js';
@@ -16,7 +17,7 @@ import { onJobDead, runJob, type JobCtx } from '../src/jobs.js';
 export const ORIGIN = 'http://localhost:3000';
 const URL = process.env.TEST_DATABASE_URL ?? 'postgres://rehearze:rehearze@localhost:5432/rehearze';
 
-export interface Harness { app: FastifyInstance; db: Db; config: Config; ctx: JobCtx; close(): Promise<void> }
+export interface Harness { outbox: Mail[]; app: FastifyInstance; db: Db; config: Config; ctx: JobCtx; close(): Promise<void> }
 
 export async function harness(env: Record<string, string> = {}): Promise<Harness> {
   const config = loadConfig({
@@ -29,9 +30,11 @@ export async function harness(env: Record<string, string> = {}): Promise<Harness
   const storage = new FsStorage(config.STORAGE_FS_DIR);
   const metrics = createMetrics('test-' + Math.random().toString(36).slice(2));
   const ai = new FakeProvider();
-  const app = await buildApp({ config, db, ai, storage, metrics });
+  const outbox: Mail[] = [];
+  const mailer = { send: async (m: Mail) => { outbox.push(m); } };
+  const app = await buildApp({ config, db, ai, storage, metrics, mailer });
   const ctx: JobCtx = { config, db, ai, metrics, storage };
-  return { app, db, config, ctx, close: async () => { await app.close(); await db.end(); } };
+  return { outbox, app, db, config, ctx, close: async () => { await app.close(); await db.end(); } };
 }
 
 // Runs queued jobs until none are left, the way the worker would.

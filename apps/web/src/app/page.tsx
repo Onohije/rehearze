@@ -1,23 +1,25 @@
 import Link from "next/link";
+import { Brand } from "@/components/Brand";
 
 export default function Home() {
   return (
-    <main className="narrow">
-      <p className="brand">Rehearze</p>
-      <h1>Practise the interview before the real one.</h1>
-      <p className="lead">
-        Upload your CV, say where you are applying, and sit a mock interview that listens to what you actually say
-        and follows up on it. Then get a clear debrief and fixes for your CV.
-      </p>
-      <p className="row">
-        <Link className="button primary" href="/signup">Get started</Link>
-        <Link className="button" href="/login">Sign in</Link>
-      </p>
-      <ul className="points">
-        <li>Follow-up questions based on your own answers, not a fixed script.</li>
-        <li>Four interviewer styles, from friendly HR to a strict recruiter.</li>
-        <li>No scores while you talk. A full debrief afterwards.</li>
-      </ul>
-    </main>
+    <div className="wrap">
+      <Brand nav={<><Link href="/login">Sign in</Link></>} />
+      <main className="stack hero">
+        <div className="stack" style={{ gap: 8 }}>
+          <h1>Practise the interview before the real one</h1>
+          <p className="sub">Add your CV, say who you are interviewing with, and get questioned about what you actually wrote. The interviewer listens to each answer and follows up on it.</p>
+        </div>
+        <div className="row">
+          <Link className="btn primary" href="/signup">Get started</Link>
+          <Link className="btn" href="/login">Sign in</Link>
+        </div>
+        <ul className="points">
+          <li>Follow-up questions based on your own answers, not a fixed script.</li>
+          <li>Four interviewer styles, from a friendly recruiter to a strict one.</li>
+          <li>No scores while you talk. A full debrief and CV fixes afterwards.</li>
+        </ul>
+      </main>
+    </div>
   );
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { Brand } from "./Brand";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
@@ -21,21 +22,25 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     }
   }
   return (
-    <main className="narrow">
-      <Link href="/" className="brand">Rehearze</Link>
-      <h1>{mode === "login" ? "Sign in" : "Create your account"}</h1>
+    <div className="wrap" style={{ maxWidth: 480 }}>
+      <Brand />
       <form onSubmit={submit} className="stack">
-        {mode === "signup" && <label>Your name<input name="name" required maxLength={80} autoComplete="name" /></label>}
-        <label>Email<input name="email" type="email" required autoComplete="email" /></label>
-        <label>Password{mode === "signup" && <span className="hint"> (at least 10 characters)</span>}
-          <input name="password" type="password" required minLength={mode === "signup" ? 10 : 1} autoComplete={mode === "login" ? "current-password" : "new-password"} />
-        </label>
+        <h1 style={{ fontSize: 30 }}>{mode === "login" ? "Welcome back" : "Create your account"}</h1>
+        {mode === "signup" && <div className="field"><label htmlFor="name">Your name</label><input id="name" type="text" name="name" required maxLength={80} autoComplete="name" /></div>}
+        <div className="field"><label htmlFor="email">Email</label><input id="email" type="text" inputMode="email" name="email" required autoComplete="email" /></div>
+        <div className="field">
+          <label htmlFor="pw">Password</label>
+          <input id="pw" type="password" name="password" required minLength={mode === "signup" ? 10 : 1}
+            autoComplete={mode === "login" ? "current-password" : "new-password"} />
+          {mode === "signup" && <span className="hint">At least 10 characters.</span>}
+          {mode === "login" && <span className="hint"><Link href="/forgot">Forgot your password?</Link></span>}
+        </div>
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="primary" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</button>
+        <button className="btn primary" style={{ minHeight: 56, fontSize: 17 }} disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</button>
+        <p className="hint">
+          {mode === "login" ? <>New here? <Link href="/signup">Create an account</Link></> : <>Already have an account? <Link href="/login">Sign in</Link></>}
+        </p>
       </form>
-      <p className="muted">
-        {mode === "login" ? <>New here? <Link href="/signup">Create an account</Link></> : <>Already have an account? <Link href="/login">Sign in</Link></>}
-      </p>
-    </main>
+    </div>
   );
 }

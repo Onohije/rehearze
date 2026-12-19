@@ -10,6 +10,7 @@ import { HttpError } from './errors.js';
 import type { Metrics } from './metrics.js';
 import type { AiProvider } from './ai/types.js';
 import type { Storage } from './services/storage.js';
+import type { Mailer } from './services/mail.js';
 import { hashToken } from './services/password.js';
 import { queuedCount } from './services/queue.js';
 import { authRoutes } from './routes/auth.js';
@@ -17,7 +18,7 @@ import { cvRoutes } from './routes/cvs.js';
 import { interviewRoutes } from './routes/interviews.js';
 import { accountRoutes } from './routes/account.js';
 
-export interface Deps { config: Config; db: Db; ai: AiProvider; storage: Storage; metrics: Metrics }
+export interface Deps { config: Config; db: Db; ai: AiProvider; storage: Storage; metrics: Metrics; mailer: Mailer }
 export interface AuthUser { id: string; email: string; name: string }
 
 declare module 'fastify' {

@@ -105,3 +105,29 @@ describe('job queue', () => {
     expect(await claimJob(h.db)).not.toBeNull();
   });
 });
+
+describe('SMTP mailer', () => {
+  it('delivers a message to a real SMTP server', async () => {
+    const { SMTPServer } = await import('smtp-server');
+    const received: string[] = [];
+    const server = new SMTPServer({
+      authOptional: true, disabledCommands: ['STARTTLS'],
+      onData(stream, _s, cb) { let d = ''; stream.on('data', (c) => (d += c)); stream.on('end', () => { received.push(d); cb(); }); },
+    });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    const port = (server.server.address() as { port: number }).port;
+    const { loadConfig } = await import('../src/config.js');
+    const { createMailer } = await import('../src/services/mail.js');
+    const config = loadConfig({ NODE_ENV: 'test', DATABASE_URL: 'x', MAIL_DRIVER: 'smtp', SMTP_HOST: '127.0.0.1', SMTP_PORT: String(port), MAIL_FROM: 'Rehearze <no-reply@example.com>' });
+    await createMailer(config).send({ to: 'ada@example.com', subject: 'Hello there', text: 'link: http://x/reset?token=abc' });
+    await new Promise<void>((r) => server.close(() => r()));
+    expect(received).toHaveLength(1);
+    expect(received[0]).toContain('Subject: Hello there');
+    expect(received[0]).toContain('To: ada@example.com');
+    expect(received[0]).toContain('http://x/reset?token=abc');
+  });
+  it('refuses to start with MAIL_DRIVER=smtp and no host', async () => {
+    const { loadConfig } = await import('../src/config.js');
+    expect(() => loadConfig({ NODE_ENV: 'test', DATABASE_URL: 'x', MAIL_DRIVER: 'smtp' })).toThrow(/SMTP_HOST/);
+  });
+});

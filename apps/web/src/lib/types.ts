@@ -30,18 +30,27 @@ export interface InterviewDetail {
   debrief: { status: "pending" | "ready" | "failed"; content: Debrief | null; error: string | null } | null;
 }
 export const PERSONAS = [
-  { id: "friendly", label: "Friendly HR", note: "Warm and encouraging, but still probes." },
-  { id: "strict", label: "Strict recruiter", note: "Direct, short, wants evidence." },
-  { id: "manager", label: "Hiring manager", note: "Practical, asks how you would do the job." },
-  { id: "technical", label: "Technical interviewer", note: "Goes into depth on how things work." },
+  { id: "friendly", name: "Friendly recruiter", initial: "F", desc: "Warm and encouraging. Good for a first try.", sample: "\u201CTake your time. Tell me more about that.\u201D" },
+  { id: "strict", name: "Strict recruiter", initial: "S", desc: "Direct and short on patience. Pushes for specifics.", sample: "\u201CThat is not specific enough. Give me a number.\u201D" },
+  { id: "manager", name: "Hiring manager", initial: "H", desc: "Cares about results and how you work with people.", sample: "\u201CWhat was your part in that, exactly?\u201D" },
+  { id: "technical", name: "Technical lead", initial: "T", desc: "Digs into how things work and why you chose them.", sample: "\u201CWhy that approach? What else did you consider?\u201D" },
 ] as const;
 export const ROUNDS = ["HR round", "Technical round", "Panel interview"] as const;
-export const FOCUS = [
-  { id: "numbers", label: "Push me for numbers and results" },
-  { id: "gaps", label: "Ask about gaps or weak spots in my CV" },
-  { id: "cv", label: "Stay close to what is written on my CV" },
-  { id: "stories", label: "Ask for specific stories (STAR)" },
-  { id: "depth", label: "Go deeper on my technical answers" },
-  { id: "company", label: "Test what I know about the company" },
-  { id: "salary", label: "Include a salary question" },
+export const LENGTHS = [
+  { n: 5, label: "Short: 5 questions" },
+  { n: 8, label: "Standard: 8 questions" },
+  { n: 12, label: "Long: 12 questions" },
 ] as const;
+export const ORGS = ["Access Bank", "GTBank", "Zenith Bank", "First Bank of Nigeria", "UBA", "Fidelity Bank", "Sterling Bank", "Ecobank", "Stanbic IBTC", "MTN Nigeria", "Deloitte", "KPMG"];
+export const FOCUS = [
+  { id: "numbers", label: "Press me on numbers" },
+  { id: "gaps", label: "Ask about my gaps" },
+  { id: "cv", label: "Dig into weak CV lines" },
+  { id: "stories", label: "Behavioural stories" },
+  { id: "depth", label: "Technical depth" },
+  { id: "company", label: "Why this company" },
+  { id: "salary", label: "Salary questions" },
+] as const;
+export const personaName = (id: string) => PERSONAS.find((p) => p.id === id)?.name ?? id;
+export const lvClass = (l: string) => (/strong/i.test(l) ? "Strong" : /okay/i.test(l) ? "Okay" : "Needs");
+export const lvLabel = (l: string) => (/strong/i.test(l) ? "Strong" : /okay/i.test(l) ? "Okay" : "Needs work");

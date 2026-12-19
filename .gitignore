@@ -21,3 +21,4 @@ crash.log
 # Editor and OS files
 .DS_Store
 .vscode/
+_to_delete/

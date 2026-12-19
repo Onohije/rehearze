@@ -1,0 +1,87 @@
+services:
+  postgres:
+    image: postgres:16
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    environment:
+        POSTGRES_USER: ${POSTGRES_USER}
+        POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+        POSTGRES_DB: rehearze
+
+    healthcheck:
+        test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d rehearze"]
+        interval: 5s
+        timeout: 3s
+        retries: 10
+  mailpit:
+    image: axllent/mailpit:v1.29
+    ports:
+      - "8025:8025"
+
+
+  migrate:
+    build: ./apps/api
+    command: node dist/migrate-cli.js
+    depends_on: 
+      postgres: 
+       condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/rehearze
+    restart: "no"
+
+  api:
+    build: ./apps/api
+    depends_on: 
+      migrate: 
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/rehearze
+      APP_ORIGIN: http://localhost:3100
+      STORAGE_DRIVER: fs
+      AI_PROVIDER: fake
+      MAIL_DRIVER: smtp
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      MAIL_FROM: "Rehearze <no-reply@rehearze.local>"
+
+    volumes:
+      - uploads:/data/uploads
+
+
+  
+
+  worker:
+    build: ./apps/api
+    command: ["node", "dist/worker.js"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/rehearze
+      APP_ORIGIN: http://localhost:3100
+      STORAGE_DRIVER: fs
+      AI_PROVIDER: fake
+
+    volumes:
+      - uploads:/data/uploads
+  
+  web:
+    build: ./apps/web
+    ports:
+      - "3100:3000"
+    environment:
+      API_URL: http://api:3001
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  uploads:

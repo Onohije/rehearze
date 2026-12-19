@@ -16,6 +16,36 @@ describe('operations endpoints', () => {
   });
 });
 
+describe('password reset', () => {
+  const tokenOf = (h: Harness) => /token=([\w-]+)/.exec(h.outbox.at(-1)!.text)![1];
+  it('resets the password once, signs out old sessions, and keeps unknown emails indistinguishable', async () => {
+    const cookie = await signup(h, 'reset@example.com');
+    const known = await post(h, '/api/auth/forgot', '', { email: 'reset@example.com' });
+    const unknown = await post(h, '/api/auth/forgot', '', { email: 'nobody-here@example.com' });
+    expect(known.statusCode).toBe(200);
+    expect(unknown.json()).toEqual(known.json());
+    expect(h.outbox).toHaveLength(1); // only the real account got an email
+    const token = tokenOf(h);
+    expect((await post(h, '/api/auth/reset', '', { token, password: 'short' })).statusCode).toBe(400);
+    expect((await post(h, '/api/auth/reset', '', { token, password: 'a-brand-new-password' })).statusCode).toBe(200);
+    expect((await post(h, '/api/auth/reset', '', { token, password: 'another-new-password' })).statusCode).toBe(400); // single use
+    expect((await get(h, '/api/auth/me', cookie)).statusCode).toBe(401); // old session is gone
+    expect((await post(h, '/api/auth/login', '', { email: 'reset@example.com', password: 'correct-horse-battery' })).statusCode).toBe(401);
+    expect((await post(h, '/api/auth/login', '', { email: 'reset@example.com', password: 'a-brand-new-password' })).statusCode).toBe(200);
+  });
+  it('rejects expired, forged and superseded tokens', async () => {
+    await signup(h, 'exp@example.com');
+    await post(h, '/api/auth/forgot', '', { email: 'exp@example.com' });
+    const first = tokenOf(h);
+    await post(h, '/api/auth/forgot', '', { email: 'exp@example.com' });
+    expect((await post(h, '/api/auth/reset', '', { token: first, password: 'a-brand-new-password' })).statusCode).toBe(400); // newer link replaced it
+    const second = tokenOf(h);
+    await h.db.query(`UPDATE password_resets SET expires_at = now() - interval '1 minute'`);
+    expect((await post(h, '/api/auth/reset', '', { token: second, password: 'a-brand-new-password' })).statusCode).toBe(400);
+    expect((await post(h, '/api/auth/reset', '', { token: 'x'.repeat(43), password: 'a-brand-new-password' })).statusCode).toBe(400);
+  });
+});
+
 describe('auth', () => {
   it('signs up, reads /me, logs out', async () => {
     const cookie = await signup(h);

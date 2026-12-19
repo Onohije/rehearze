@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { api } from "@/lib/api";
 import { useUser } from "@/lib/use-user";
+import { Brand } from "./Brand";
 
-// Page frame for signed-in pages: header with navigation, and waits for the session check.
-export function Shell({ children, title }: { children: (user: { id: string; name: string; email: string }) => ReactNode; title?: string }) {
+// Frame for signed-in pages: brand + navigation, and waits for the session check.
+export function Shell({ children }: { children: (user: { id: string; name: string; email: string }) => ReactNode }) {
   const user = useUser();
   const router = useRouter();
   async function logout() {
@@ -14,19 +15,16 @@ export function Shell({ children, title }: { children: (user: { id: string; name
     router.replace("/login");
   }
   return (
-    <>
-      <header className="bar">
-        <Link href="/dashboard" className="brand">Rehearze</Link>
-        <nav>
-          <Link href="/dashboard">Dashboard</Link>
+    <div className="wrap">
+      <Brand
+        href="/dashboard"
+        nav={<>
+          <Link href="/dashboard">Home</Link>
           <Link href="/account">Account</Link>
           <button className="link" onClick={logout}>Sign out</button>
-        </nav>
-      </header>
-      <main className="page">
-        {title && <h1>{title}</h1>}
-        {user ? children(user) : <p className="muted">Loading…</p>}
-      </main>
-    </>
+        </>}
+      />
+      {user ? children(user) : <p className="hint">Loading…</p>}
+    </div>
   );
 }

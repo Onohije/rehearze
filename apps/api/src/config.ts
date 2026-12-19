@@ -29,6 +29,15 @@ const schema = z
     S3_FORCE_PATH_STYLE: boolish.default(true),
     MAX_UPLOAD_MB: z.coerce.number().positive().default(5),
 
+    MAIL_DRIVER: z.enum(['log', 'smtp']).default('log'),
+    MAIL_FROM: z.string().default('Rehearze <no-reply@rehearze.local>'),
+    SMTP_HOST: z.string().optional(),
+    SMTP_PORT: z.coerce.number().int().positive().default(587),
+    SMTP_SECURE: boolish.default(false), // true = TLS from the first byte (port 465); false = plain, or STARTTLS if the server offers it
+    SMTP_USER: z.string().optional(),
+    SMTP_PASS: z.string().optional(),
+    RESET_TTL_MINUTES: z.coerce.number().int().positive().default(30),
+
     AI_PROVIDER: z.enum(['fake', 'anthropic']).default('fake'),
     ANTHROPIC_API_KEY: z.string().optional(),
     ANTHROPIC_MODEL: z.string().default('claude-sonnet-5-5'),
@@ -45,6 +54,9 @@ const schema = z
   .superRefine((v, ctx) => {
     if (v.AI_PROVIDER === 'anthropic' && !v.ANTHROPIC_API_KEY) {
       ctx.addIssue({ code: 'custom', path: ['ANTHROPIC_API_KEY'], message: 'required when AI_PROVIDER=anthropic' });
+    }
+    if (v.MAIL_DRIVER === 'smtp' && !v.SMTP_HOST) {
+      ctx.addIssue({ code: 'custom', path: ['SMTP_HOST'], message: 'required when MAIL_DRIVER=smtp' });
     }
     if (v.STORAGE_DRIVER === 's3' && !v.S3_BUCKET) {
       ctx.addIssue({ code: 'custom', path: ['S3_BUCKET'], message: 'required when STORAGE_DRIVER=s3' });

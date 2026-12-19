@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+// Fonts come from npm packages (bundled into the build), not from Google at build time,
+// so Docker and CI builds need no internet access to render the design.
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/dm-sans";
 import "./globals.css";
 
-// No Google Fonts on purpose: the build then needs no internet access, which keeps Docker and CI builds reproducible.
 export const metadata: Metadata = {
   title: "Rehearze",
   description: "Mock interviews that listen to your answers, with a debrief and CV fixes.",
